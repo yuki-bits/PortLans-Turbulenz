@@ -1,0 +1,3 @@
+Coloque o APK do jogo nesta pasta (gamedata).
+Na primeira execucao o launcher extrai lib/ e assets/ dele.
+Nao descompacte o APK aqui dentro: e o arquivo .apk solto.

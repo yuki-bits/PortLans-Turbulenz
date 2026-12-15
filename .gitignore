@@ -1,0 +1,25 @@
+# Jogos e dados não entram no repositório
+*.apk
+*.obb
+*.zip
+*.so
+*.dls
+*.car
+*.log
+port.log
+.asound.conf
+input-calibrated.txt
+gamedata/lib/
+gamedata/assets/
+gamedata/save/
+
+# Builds e saídas locais
+build/
+build-*/
+dist/
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db

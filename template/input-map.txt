@@ -1,0 +1,40 @@
+# <Titulo do jogo> - mapa de controles (YUKI BITS)
+# Cada linha: nome_do_botao = codigo_que_a_engine_recebe (-1 = nenhum)
+#
+# IMPORTANTE: copie os codigos da tabela DESTA engine/jogo (ex.: a funcao
+# de nome de codigo dentro da .so do jogo). A tabela abaixo e a do build
+# de referencia deste repositorio — outro jogo pode diferir.
+# Referencia: A=0 B=1 X=2 Y=3 Start=4 Select=5 View=6 Pause/L3=7
+#             L1=8 R1=9 Cima=10 Baixo=11 Esq=12 Dir=13 L2=14 R2=15
+a = 0
+b = 1
+x = 2
+y = 3
+start = 4
+select = 5
+menu = 6
+l3 = 7
+r3 = 7
+l1 = 8
+r1 = 9
+# D-pad: -1 quando o menu da engine anda pelo EIXO analogico sintetizado
+# (docs/05). Se voce desligar a sintese de eixos, volte para 10/11/12/13.
+up = -1
+down = -1
+left = -1
+right = -1
+l2 = 14
+r2 = 15
+
+deadzone = 0.15
+invert_y = 0
+# Aparelho sem analogico: D-pad vira lx/ly, R2 vira gas, L2 vira brake.
+# Os DOIS eixos (lx e ly) precisam estar ligados aqui.
+digital_analog = 1
+
+# --- Mapeamento FISICO (preenchido pelo mapeador na 1a abertura) ---
+# Nao distribua o arquivo calibrado de um aparelho dentro do zip de outro.
+input_source = auto
+swap_start_select = 0
+# evdev_start = <raw do log>
+# sdl_start = <raw do log>

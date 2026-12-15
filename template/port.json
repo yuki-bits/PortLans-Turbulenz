@@ -1,0 +1,27 @@
+{
+  "version": 4,
+  "name": "<slug>.zip",
+  "items": [
+    "<Titulo do jogo>.sh",
+    "<slug>"
+  ],
+  "items_opt": [
+    "<Titulo do jogo> - Mapear Botoes.sh"
+  ],
+  "attr": {
+    "title": "<Titulo do jogo>",
+    "porter": ["YUKI BITS"],
+    "desc": "<Titulo> Android (arm64) running through a native ARM64 Linux Bionic/JNI compatibility loader. Bring your own APK.",
+    "inst": "Unzip into the ports folder, copy your own arm64-v8a APK into <slug>/gamedata/ and launch it. The first launch extracts lib/ and assets/ from your APK automatically and opens the button mapper.",
+    "genres": ["<genero>"],
+    "image": {},
+    "rtr": false,
+    "runtime": null,
+    "reqs": [],
+    "arch": ["aarch64"],
+    "desc_md": null,
+    "inst_md": null,
+    "exp": true,
+    "min_glibc": "2.17"
+  }
+}
