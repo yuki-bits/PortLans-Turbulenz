@@ -21,35 +21,69 @@ if [ ! -f gamedata/lib/arm64-v8a/libtherun2.so ] || [ ! -d gamedata/assets ]; th
 fi
 
 
-# --- Audio/BGM (YUKI BITS v10): usa o dmix do dono; config propria so
-# validada. Nunca ALSA_CONFIG_PATH com placa chutada (hw:0 invalido =>
-# contexto nulo => flood alGetError). Ordem:
-# 1) PipeWire (socket) -> pipewire
-# 2) ~/.asoundrc do usuario com dmix legivel -> alsa (usa como esta)
-# 3) ~/.asoundrcfords/.asoundrcbak com dmix -> copia p/ config local
-# 4) nenhum dmix legivel -> null (jogo roda mudo, sem flood)
-export ALSOFT_LOGLEVEL="${ALSOFT_LOGLEVEL:-0}"
+# --- Audio/BGM (YUKI BITS v11) ---
+# Ordem: (1) PipeWire; (2) ~/.asoundrc do usuario com dmix LEGIVEL (usa
+# como esta, sem sobrescrever); (3) dmix gerado so com placa REAL
+# detectada em /proc/asound/cards e validada em /dev/snd/controlC<n>;
+# (4) padrao do sistema (sem ALSA_CONFIG_PATH). Nunca config com placa
+# chutada/copiada: hw invalido => contexto nulo => flood de alGetError.
+# Log verboso desligado por padrao (mesmo motivo).
+export ALSOFT_LOGLEVEL=0
 AUDIO_MODE=""
+CARD=""
 if [ -S "${PIPEWIRE_RUNTIME_DIR:-/none}/pipewire-0" ] || [ -S "${XDG_RUNTIME_DIR:-/run/user/1000}/pipewire-0" ] || ls /run/user/*/pipewire-0 >/dev/null 2>&1; then
   export ALSOFT_DRIVERS="pipewire,pulse,alsa"
   AUDIO_MODE="pipewire path"
 elif [ -r "$HOME/.asoundrc" ] && grep -q "dmix" "$HOME/.asoundrc" 2>/dev/null; then
+  unset ALSA_CONFIG_PATH
+  rm -f .asound.conf
   export ALSOFT_DRIVERS="alsa"
   AUDIO_MODE="user-asoundrc dmix ($HOME/.asoundrc)"
 else
-  SRC_CFG=""
-  for f in "$HOME/.asoundrcfords" "$HOME/.asoundrcbak" "$HOME/.asoundrc"; do
-    if [ -r "$f" ] && grep -q "dmix" "$f" 2>/dev/null; then SRC_CFG="$f"; break; fi
-  done
-  if [ -n "$SRC_CFG" ]; then
-    cp "$SRC_CFG" .asound.conf 2>/dev/null && export ALSA_CONFIG_PATH="$PWD/.asound.conf"
+  if [ -r /proc/asound/cards ]; then
+    CARD=$(sed -n 's/^ *\([0-9][0-9]*\) \[.*rk817.*/\1/p' /proc/asound/cards | head -1)
+    [ -z "$CARD" ] && CARD=$(sed -n 's/^ *\([0-9][0-9]*\) \[.*es8388.*/\1/p' /proc/asound/cards | head -1)
+    [ -z "$CARD" ] && CARD=$(grep -v -i hdmi /proc/asound/cards | sed -n 's/^ *\([0-9][0-9]*\) .*/\1/p' | head -1)
+    [ -n "$CARD" ] && [ ! -e "/dev/snd/controlC$CARD" ] && CARD=""
+  fi
+  if [ -n "$CARD" ]; then
+    {
+      echo 'pcm.!default {'
+      echo '        type plug'
+      echo '        slave.pcm "dmix0"'
+      echo '}'
+      echo 'pcm.dmix0  {'
+      echo ' type dmix'
+      echo ' ipc_key 1024'
+      echo ' slave {'
+      echo '  pcm "hw:'$CARD',0"'
+      echo '  period_time 0'
+      echo '  period_size 1024'
+      echo '  buffer_size 4096'
+      echo '  rate 44100'
+      echo ' }'
+      echo 'bindings {'
+      echo ' 0 0'
+      echo ' 1 1'
+      echo ' }'
+      echo '}'
+      echo 'ctl.!default { type hw card '$CARD' }'
+    } > .asound.conf 2>/dev/null && export ALSA_CONFIG_PATH="$PWD/.asound.conf"
     export ALSOFT_DRIVERS="alsa"
-    AUDIO_MODE="copied dmix from $SRC_CFG ALSA_CONFIG_PATH=$ALSA_CONFIG_PATH"
+    AUDIO_MODE="generated dmix CARD=$CARD ALSA_CONFIG_PATH=$ALSA_CONFIG_PATH"
   else
-    export ALSOFT_DRIVERS="null"
-    AUDIO_MODE="null (sem dmix legivel; jogo roda sem travar)"
+    unset ALSA_CONFIG_PATH
+    rm -f .asound.conf
+    export ALSOFT_DRIVERS="alsa"
+    AUDIO_MODE="system-default (sem dmix proprio validado)"
   fi
 fi
-echo "YUKIBITS AUDIO: $AUDIO_MODE ALSOFT_DRIVERS=$ALSOFT_DRIVERS HOME=$HOME" >> marco3.log
+{
+  echo "YUKIBITS AUDIO: $AUDIO_MODE ALSOFT_DRIVERS=$ALSOFT_DRIVERS HOME=$HOME CARD=${CARD:-none}"
+  echo "--- /proc/asound/cards ---"
+  cat /proc/asound/cards 2>/dev/null
+  echo "--- /dev/snd ---"
+  ls /dev/snd 2>/dev/null
+} >> marco3.log
 
 ./finalfreeway2r gamedata >> marco3.log 2>&1

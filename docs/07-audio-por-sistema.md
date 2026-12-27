@@ -95,6 +95,20 @@ Correcoes: nunca exportar `ALSA_CONFIG_PATH` com placa nao validada;
 log verboso desligado por padrao; sem dmix legivel, cair para driver
 `null` (jogo roda mudo em vez de inundar o log).
 
+
+### Sessões com config copiado (27/12/2026, R36S ArkOS4Clone)
+
+Com `ALSA_CONFIG_PATH` apontando para a copia do
+`.asoundrcfords` do dono, o SoundPlayer morre ja na inicializacao
+(`Invalid CTL hw:0` / `Unknown slave PCM hw:0,0`, `DOPPLER=0`):
+a placa `hw:0,0` nao existe neste contexto de execucao, embora
+o mesmo texto funcione na sessao de terminal do sistema.
+Correcao v11: nunca reutilizar config copiado/gereado sem validar
+a placa em `/proc/asound/cards` + `/dev/snd/controlC<n>`; sem dmix
+do usuario legivel, solucoes sao dmix gerado validado ou padrao do
+sistema. O launcher despeja `/proc/asound/cards` e `/dev/snd` no
+log do pacote para a proxima sessao ser prova, nao palpite.
+
 ## Diagnóstico em 4 passos (quando o dmix não resolver)
 
 1. O log tem `YUKIBITS AUDIO:`? Qual caminho (pipewire × alsa/dmix) e qual CARD?
