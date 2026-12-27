@@ -82,6 +82,19 @@ gerado pelo pacote so entra quando nao ha config util do usuario.
 A linha `YUKIBITS AUDIO: ... HOME=...` no log confirma o caminho e
 o usuario efetivo da sessao.
 
+
+### Freeze por flood (27/12/2026, R36S)
+
+Sessao com config gerada apontando para placa inexistente
+(`Invalid CTL hw:0` / `Unknown slave PCM hw:0,0`) deixou o OpenAL
+sem contexto. O BGM seguiu chamando `alGetError` em loop e o log
+verboso (`ALSOFT_LOGLEVEL=3`) transformou isso num flood de ~100 mil
+linhas (~8 MB) — o sintoma relatado foi "jogo travou".
+
+Correcoes: nunca exportar `ALSA_CONFIG_PATH` com placa nao validada;
+log verboso desligado por padrao; sem dmix legivel, cair para driver
+`null` (jogo roda mudo em vez de inundar o log).
+
 ## Diagnóstico em 4 passos (quando o dmix não resolver)
 
 1. O log tem `YUKIBITS AUDIO:`? Qual caminho (pipewire × alsa/dmix) e qual CARD?
