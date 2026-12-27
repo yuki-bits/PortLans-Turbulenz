@@ -78,8 +78,32 @@ e confirme no log (`CONNECTED ('<nome>')`).
   nascer invertido no seu aparelho, ajuste aqui — uma variável por vez,
   com o log `analog lx=... ly=...` como prova.
 
-## Saída do jogo
+## Saída do jogo (garantia multi-CFW)
 
-Combinação segurar Start+Select (~0,8 s, botão físico) implementada no
-loader, independente dos códigos que a engine recebe. Log:
-`[input] Select/Menu+Start held: quitting`.
+Segurar **Start + Select** (botões físicos, ~0,8 s) fecha o jogo. A
+combinação é do loader, aplicada **antes** da tradução para a engine:
+funciona igual em Knulli, ArkOS e dArkOS porque depende só dos códigos
+físicos capturados pelo mapeador (`evdev_start/select` ou
+`sdl_start/select` no `input-map.txt`), nunca de um caminho de CFW.
+
+Evidência no log do aparelho (R36S/ArkOS, sessões reais):
+
+```text
+[input] phys select down src=evdev raw=310 -> engine 5
+[input] phys start down src=evdev raw=311 -> engine 4
+[input] Select/Menu+Start held: quitting
+[main] milestone 3 OK (.... frames)
+```
+
+Notas:
+
+- No R36S os físicos são `evdev 310/311`; no build calibrado do
+  teoricamente H700/Knulli aparecem os mesmos papéis — sempre releia o
+  `raw=` do log do seu aparelho antes de editar o mapa.
+- Apertar Start ou Select **sozinhos** continua indo para a engine
+  (PLAY/pausa e confirmação de foco); só o par segurado sai.
+- Se o combo não disparar, confira nesta ordem: (1) os dois eventos
+  `phys ... down` aparecem no log? (2) `input_source` está capturando a
+  fonte certa (auto/sdl/evdev)? (3) o par foi segurado ~0,8 s, não um toque?
+- Manter os códigos da engine (Start=4, Select=5) intactos é o que
+  preserva o comportamento nos menus em todos os CFWs.
