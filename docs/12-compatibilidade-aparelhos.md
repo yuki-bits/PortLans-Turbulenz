@@ -20,7 +20,7 @@ Aqui ficam os detalhes por combinação aparelho × subsistema.
 - **SFX normal; BGM bloqueada** por `alcOpenDevice failed` em todas as
   tentativas, com o MP3 decodificando certo. Causa lida do log:
   segunda abertura de dispositivo negada sem PipeWire/Pulse úteis.
-- Correção dmix no launcher pronta e revisada quanto à detecção da
+- Sessões 1–3 tocaram; sessão 4 falhou 9× com `Device or resource busy`. Correção dmix no launcher pronta e revisada quanto à detecção da
   placa (`rk817`), **aguardando o log do aparelho** com a linha
   `YUKIBITS AUDIO: alsa/dmix ...` seguida de música audível.
   Até lá: trate como “preparado”, não como “funciona no R36S”.

@@ -14,7 +14,7 @@ de controles e faixas de áudio.
 | Aparelho / CFW | Vídeo | Entrada | Áudio (SFX) | Música (BGM) | Estado |
 |---|---|---|---|---|---|
 | Anbernic RG35XX Plus / Knulli | SDL2/GLES do firmware, 640×480 | evdev+SDL, mapeador, D-pad→eixos | toca | toca (faixa inteira após correção de buffer) | **confirmado em hardware** (menu, seleção, corrida, saída limpa) |
-| R36S / ArkOS ou dArkOS | abre e roda | idem, gamepad reconhecido como Xbox pelo nome anunciado | toca | **bloqueada no log** (`alcOpenDevice failed`); correção dmix no launcher, **pendente de confirmação no aparelho** | vídeo/entrada/SFX confirmados; música pendente |
+| R36S / ArkOS ou dArkOS | abre e roda | idem, gamepad reconhecido como Xbox pelo nome anunciado | toca | **bloqueada no log** (`alcOpenDevice failed`); diagnóstico por sessão feito no aparelho (27/12); launcher v9 que respeita o dmix do usuário aplicado, **aguardando sessão de confirmação** | vídeo/entrada/SFX confirmados; música pendente |
 | Termux + proot Debian (dev) | EGL offscreen llvmpipe 640×480 | teclado/selftest sintético | driver nulo no teste | decodifica/abre com driver nulo | **confirmado** (`milestone 3 OK`, exit 0) |
 | Outros H700/ArkOS | — | — | — | — | **não testado** — não prometa |
 

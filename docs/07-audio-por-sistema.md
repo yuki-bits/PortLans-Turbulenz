@@ -58,6 +58,30 @@ seguida de `[bgm] play` sem `alcOpenDevice failed`. Sem essa linha,
 o teste rodou launcher antigo ou a extração não sobrescreveu
 o `.sh` da raiz de `ports/`.
 
+
+## Atualizacao 27/12/2026 — sessões reais num R36S (ArkOS4Clone)
+
+Quatro sessões completas no mesmo aparelho, launcher **sem** nenhuma
+configuracao de audio:
+
+| sessao | alcOpenDevice failed | plays de BGM |
+|---|---|---|
+| 1 | 0 | 5 |
+| 2 | 0 | 8 |
+| 3 | 0 | 2 |
+| 4 | 9 (`Device or resource busy` em `default`) | 0 |
+
+Ou seja: o dmix padrao do firmware (`~/.asoundrc` -> `dmixer` ->
+`hw:0,0`, 44100 Hz) funciona na maioria das aberturas e falha em
+rajada quando o `hw:0,0` esta preso por outro dono no inicio da
+sessao. Falha intermitente, nao ausencia total de driver.
+
+Launcher v9 (atual): nao sobrescreve o `.asoundrc` do dono. Se ele ja
+contem dmix, usa-o como esta (so forca `ALSOFT_DRIVERS=alsa`); o dmix
+gerado pelo pacote so entra quando nao ha config util do usuario.
+A linha `YUKIBITS AUDIO: ... HOME=...` no log confirma o caminho e
+o usuario efetivo da sessao.
+
 ## Diagnóstico em 4 passos (quando o dmix não resolver)
 
 1. O log tem `YUKIBITS AUDIO:`? Qual caminho (pipewire × alsa/dmix) e qual CARD?
